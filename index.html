@@ -1,0 +1,315 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Organigrama BU y Áreas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: árbol horizontal de izquierda a derecha. Perú a la izquierda, cada nivel de filtro es una columna nueva, y el último nivel es una lista de personas con su jefe. */
+  :root {
+    --bg: #f3f6f8;
+    --surface: #ffffff;
+    --fg: #16212b;
+    --muted: #586978;
+    --line: #b6c3ce;
+    --accent: #0f766e;
+    --accent-soft: #d9efec;
+    --hit: #fff1c2;
+    --inv-bg: #16212b;
+    --inv-fg: #f3f6f8;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f171d; --surface: #17222b; --fg: #e6edf2; --muted: #93a3b1;
+      --line: #3a4b59; --accent: #4fd1c0; --accent-soft: #14343a; --hit: #4a3f12;
+      --inv-bg: #e6edf2; --inv-fg: #0f171d; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f171d; --surface: #17222b; --fg: #e6edf2; --muted: #93a3b1;
+    --line: #3a4b59; --accent: #4fd1c0; --accent-soft: #14343a; --hit: #4a3f12;
+    --inv-bg: #e6edf2; --inv-fg: #0f171d; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: 15px; line-height: 1.4;
+    padding-block: 28px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .sub { color: var(--muted); margin: 4px 0 20px; max-width: 70ch; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    font: 600 14px var(--font-display); color: var(--muted); background: var(--surface);
+    border: 1.5px solid var(--line); border-radius: 8px; padding: 10px 14px; cursor: pointer; text-align: left;
+  }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .order { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+  .bar input {
+    flex: 1 1 220px; max-width: 420px; min-width: 0; font: 400 14px var(--font-body); color: var(--fg);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px;
+  }
+  .bar button {
+    font: 500 13px var(--font-body); color: var(--fg); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; cursor: pointer;
+  }
+  .bar button:hover { border-color: var(--accent); color: var(--accent); }
+  .found { font-size: 13px; color: var(--muted); flex-basis: 100%; min-height: 1.2em; }
+
+  /* Árbol horizontal */
+  .scroller { overflow-x: auto; padding: 4px 4px 20px 0; }
+  ul.h, ul.kids { list-style: none; margin: 0; padding: 0; }
+  ul.h { width: max-content; }
+  ul.kids { margin-left: 16px; position: relative; display: flex; flex-direction: column; }
+  ul.kids::before { content: ""; position: absolute; left: -16px; width: 16px; top: 50%; border-top: 1.5px solid var(--line); }
+  ul.kids[hidden], li.n[hidden], .view[hidden], .prow[hidden] { display: none; }
+
+  li.n { position: relative; display: flex; align-items: center; padding: 5px 0 5px 16px; }
+  li.n.r { padding: 0; }
+  ul.kids > li.n::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--line); }
+  ul.kids > li.n:first-child::before { top: 50%; }
+  ul.kids > li.n:last-child::before { bottom: 50%; }
+  ul.kids > li.n:only-child::before { display: none; }
+  ul.kids > li.n::after { content: ""; position: absolute; left: 0; top: 50%; width: 16px; border-top: 1.5px solid var(--line); }
+
+  .root-node { flex: none; background: var(--inv-bg); color: var(--inv-fg); border-radius: 10px; padding: 12px 18px; }
+  .root-node .t { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+  .root-node .s { font-size: 12px; opacity: .75; white-space: nowrap; }
+
+  .card {
+    flex: none; width: 210px; display: flex; align-items: center; gap: 9px; text-align: left;
+    background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 10px; font: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .card.l0 { border-width: 1.5px; }
+  .card.l2 { width: 250px; }
+  .badge {
+    flex: none; width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font: 600 11px var(--font-display); letter-spacing: .03em;
+  }
+  .card[aria-expanded="true"] .badge { background: var(--surface); }
+  .txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .nm { font: 600 14px var(--font-display); overflow-wrap: anywhere; }
+  .rl { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .chev { flex: none; width: 8px; height: 8px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: rotate(45deg); transition: transform .2s; margin-right: 3px; }
+  [aria-expanded="true"] > .chev { transform: rotate(135deg); }
+
+  /* Lista de personas */
+  .plist {
+    flex: none; width: 320px; max-height: 440px; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .prow { padding: 8px 12px; border-top: 1px solid var(--line); }
+  .prow:first-child { border-top: 0; }
+  .prow .nm { display: block; font: 600 13.5px var(--font-body); }
+  .prow .rl b { color: var(--fg); font-weight: 500; }
+  .prow.hit { background: var(--hit); }
+
+  .note { margin-top: 24px; color: var(--muted); font-size: 12.5px; }
+
+  @media (max-width: 520px) {
+    .card { width: 176px; }
+    .card.l2 { width: 210px; }
+    .plist { width: 260px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, .chev { transition: none; } }
+</style>
+
+<div class="wrap">
+  <h1>Organigrama BU y Áreas</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="tabs" role="tablist" aria-label="Vista del organigrama">
+    <button class="tab" role="tab" type="button" id="tab-0" aria-selected="true" aria-controls="view-0">BU / Non BU, Área, Centro de costo</button>
+    <button class="tab" role="tab" type="button" id="tab-1" aria-selected="false" aria-controls="view-1">Área, BU / Non BU, Centro de costo</button>
+  </div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar por nombre de persona o de jefe" aria-label="Buscar por nombre de persona o de jefe" autocomplete="off">
+    <button type="button" id="btn-open">Desplegar todo</button>
+    <button type="button" id="btn-close">Contraer todo</button>
+    <div class="found" id="found" aria-live="polite"></div>
+  </div>
+
+  <div class="view" id="view-0" role="tabpanel" aria-labelledby="tab-0"></div>
+  <div class="view" id="view-1" role="tabpanel" aria-labelledby="tab-1" hidden></div>
+
+  <p class="note">Fuente: Empleados_Per__Nov26.xlsx, hoja Cecos Peru. Desliza hacia la derecha para ver los niveles que se abren. Al llegar al centro de costo se despliega la lista de personas, cada una con su jefe directo (Manager - Level 01).</p>
+</div>
+
+<script>
+  // Cada fila: [nombre, jefe, área, BU/Non BU, centro de costo]
+  var ROWS = [["Jesus Soto Amarillo","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Richard Ormeno Arana","Max Edwar Villanueva Guevara","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Norbil Oscco Davila","Maryger Lucena Torres","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Maria Pozada Luna","Rodrigo Alberto Arteaga Jaime","People","BU","10183 PE01-HUMAN RESOURCES PSO"],["Daniel Soto Santos","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Ricardo Garcia Benites","Max Edwar Villanueva Guevara","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Margie Perez Pinto","Camilo Arancibia Montes","Supplychain","BU","10088 PE01-LOCAL OPERATIONS PLANNING"],["Felix Salas Flores","Merlis Ramirez","Finanzas","NON BU","20391 PE01-R2R-Atlas Sustainability"],["Virna Acosta Araujo","Alexis Salazar","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Miguel Cespedes Tasayco","Israel Téllez Camacho","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Wilson Enciso Huarcaya","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Haydee Roman Durand","Jose Valdivieso Loo","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Elvis Cordova Llerena","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Dora Garcia Carrion","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Walter Llagas Niquen","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Sandro Espinoza Aquino","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Segundo Rodriguez Llocya","Max Edwar Villanueva Guevara","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Evelyn Claros","Paulina Ferrada","Ventas","BU","50073 PE01-LOCAL-CUSTOMER SERVICES"],["Jose Serrato Montalvan","Jesus Rios","Ventas","BU","50026 PE01-LOCAL-PROV.GRAND NORTH"],["Jose Valdivieso Loo","Alexis Salazar","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Luis Carranza Llanos","Maryger Lucena Torres","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Marco Martinez Tapia","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Italo Ruiz Aguilar","Mariella Zehnder Schuler","Ventas","BU","50025 PE01-LOCAL-SELF SERVICE"],["Karla Contreras Torres Calderon","David Bridle","Supplychain","NON BU","10169 PE01 - GSS LATAM"],["Giovanna Corcuera Chavez","Chris Merhige","Supplychain","NON BU","10169 PE01 - GSS LATAM"],["Maycol Mejia Raynoso","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Isabel Sarmiento Almidon","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Vanessa Munoz Villacorta","Miguel Villagomez Hernandez","Finanzas","NON BU","20254 PE01-Tax and Treasury"],["Ronald De La Cruz Penaran","Alex Alava Salas","Supplychain","BU","10086 PE01-LOCAL LOGISTICS"],["Anthony Morales Guevara","Haydee Roman Durand","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Carlos Vasquez","Marcela Berrio-ochoa Abarca","Finanzas","NON BU","20277 PE01-Controlling"],["Wilfredo Garrido Carlin","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Maximo Arbaizo Cruz","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Victor Vasquez Reyes","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Juan Orozco Cruz","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Nancy Naupas Arenaza","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Felix Flores Sanchez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Arturo Vilchez Soto","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Sabino Enciso Yalli","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Godofredo Soto Palomino","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jose Zamudio Oyola","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Alejandrina Chorres Ramos","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Abdias Jara Espinoza","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Alexander Julca Vargas","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Cruz Rodriguez Llocya","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Percy Romero Altamirano","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Uber Lopez Salvador","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jonathan David Chipana Diaz","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Edwin Delgado Vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Juan Ruiz Mendoza","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Jose Vasquez Vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Eder Alexis Siancas Villanueva","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Gustavo Chafloc Ningles","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Jose Cueva Barboza","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Edwar Ato Olaya","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Manuel Peralta Acho","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Adrian Tarrillo Cotrina","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Noe Maldonado Huancas","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Juan Pablo Huisa Santi","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jose Luis Bazan Iparraguirre","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Luis Mardonio Ponte Perez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jean Cervantes Oscco","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Dick Arnold Falcon Arevalo","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Carlos Vargas Espinoza","Haydee Roman Durand","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Jose Carrasco Raymundo","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jose Mendoza Zalazar","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Felipe Salas Sanchez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Fredy Garcia Lachy","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Javier Leon Garay","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["John Jairo Quispe Chavez","Ronald De La Cruz Penaran","Supplychain","BU","10086 PE01-LOCAL LOGISTICS"],["Marco Nuñez","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["William Cabrera De la Cruz","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Jesus Rios","Luis Fernando Falco Duque","Ventas","BU","50031 PE01-LOCAL-SALES"],["Sara Gonzales","Areanella Leon","Supplychain","NON BU","10272 PE01 GSS Corporate"],["Cinthia Ruelas Principe","Juan Carlos Cordero Arango","Supplychain","NON BU","10260 PE01-Latam-Supply Chain Lead"],["Junior Jimenez Vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Omar Santamaria Coronado","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Sandro Olivera Castañeda","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Sandra Galvan Guerra","Marcela Berrio-ochoa Abarca","Finanzas","NON BU","20277 PE01-Controlling"],["Stefany Salcedo Marcani","Natalie Alvarez Vazquez","People","BU","20074 PE01-LOCAL-HUMAN RESOURCES"],["Andrea Quispe De La Cruz","Evelyn Claros","Ventas","BU","50073 PE01-LOCAL-CUSTOMER SERVICES"],["Eric Villaverde Suarez","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Hernando Ruben Retamozo","Franco Nieves Rejas","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Valentino Hidalgo Cribillero","Jose Serrato Montalvan","Ventas","BU","50026 PE01-LOCAL-PROV.GRAND NORTH"],["Luis Gamallo Borchies","Jose Serrato Montalvan","Ventas","BU","50026 PE01-LOCAL-PROV.GRAND NORTH"],["Cristina Rodriguez Morris","Miguel Amao Martinez","Ventas","BU","50024 PE01-LOCAL-WHOLESALERS"],["Yanira Claudia Camacho","Carlos Vasquez Ramos","Finanzas","NON BU","20277 PE01-Controlling"],["Victor Javier Martinez Gonzales","Jesus Rios","Ventas","BU","50030 PE01-LOCAL-SOUTH BIG PROVINCIAS"],["Vladimir Palomino Trujillo","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Oscar Grados Ayala","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Alexis Brydghett Salazar Chuquimia","Luis Ocadiz Avalos","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Jhon Fabian Eduardo","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Luis Reyna Aguero","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Julio Cesar Peralta Castro","Leonel Sanchez Salazar","Supplychain","NON BU","10134 PE01-LATAM-PRODUCTION SERVICES"],["Julio Villegas Ramos","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["David Alarcon Lucano","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Ricardo Escriba Villena","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Aaron Vilchez Vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13012 PE01-LOCAL-Formulation"],["Israel Téllez Camacho","Alexis Salazar","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Maria Claudia Subiria Anton","Matias Puente Solari Fraquelli","Marketing","BU","40026 PE01-LOCAL-MARKETING"],["Maria Pia Lorena Santa Gadea Pasco","Mate Gutierrez Rodriguez","Marketing","NON BU","40078 PE01-MKT LATAM HQ"],["Briggitte espiritu Bello","Max Edwar Villanueva Guevara","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Franco Alonso Nieves Rejas","Jesus Rios","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Johan Flores Zavala","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Roberto Cerón León","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Rodrigo Alberto Arteaga Jaime","Manuel Espinosa Moncloa","People","BU","20074 PE01-LOCAL-HUMAN RESOURCES"],["Edward Huacre","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Renzo Apestegui Ames","Franco Nieves Rejas","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Patrick Casquino Guzman","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Miguel Veliz Garcia","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Kristina Ayón Rojas","Natalia Díaz Wiuckstern","Marketing","BU","40026 PE01-LOCAL-MARKETING"],["Yesamin Huamán Inga","Miguel Amao Martinez","Ventas","BU","50024 PE01-LOCAL-WHOLESALERS"],["Kevin Colmenares Pizarro","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jerry Mayta Jesus","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Miguel Leyva Poza","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Jesus Garcia Quenaya","Camilo Arancibia Montes","Supplychain","BU","10088 PE01-LOCAL OPERATIONS PLANNING"],["Manuel Espinosa Moncloa","Dante Ceron","People","BU","20074 PE01-LOCAL-HUMAN RESOURCES"],["Angelo Ginocchio Linares","Ruben Monheit","Marketing","NON BU","40078 PE01-MKT LATAM HQ"],["Luis Collantes Farro","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Theisson Aguirre Vilchez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Andrea Barrera Chiok","Franco Nieves Rejas","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Alejandro Bustamante","","Supplychain","NON BU","10169 PE01 - GSS LATAM"],["Maria Teresa Arana Aguirre","Mauricio Estay Pinto","Finanzas","BU","10304 PE01-Loc Fin PS"],["Alfredo Ramirez Mendoza","Miguel Amao Martinez","Ventas","BU","50024 PE01-LOCAL-WHOLESALERS"],["Roy Rojas Leyva","Daniel Kreutzer","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Jose Tataje Piña","Franco Nieves Rejas","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Gian Capacyachi Vela","Miguel Amao Martinez","Ventas","BU","50024 PE01-LOCAL-WHOLESALERS"],["Elisa Lindo Granados","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Eric Villacrez Ahuanari","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Bruno Soto","Jose Serrato Montalvan","Ventas","BU","50026 PE01-LOCAL-PROV.GRAND NORTH"],["Miguel Amao Martinez","Jesus Rios","Ventas","BU","50024 PE01-LOCAL-WHOLESALERS"],["Valeria Caballero Mendez","Carolina Mora Sanhueza","Finanzas","BU","20073 PE01-LOCAL-FINANCE"],["Ricardo Pacheco Castillo","Maria Teresa Arana Aguirre","Finanzas","BU","10304 PE01-Loc Fin PS"],["Fabian Vilchez Mauricio","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Daniel Llamoca Campos","Haydee Roman Durand","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Elvis Peña Vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Gian Morales Prada","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Carlos Muro Paredes","Jose Serrato Montalvan","Ventas","BU","50026 PE01-LOCAL-PROV.GRAND NORTH"],["Daniella Jaramillo Demitriades","Mariella Zehnder Schuler","Ventas","BU","50025 PE01-LOCAL-SELF SERVICE"],["Eduardo Narria Medina","Haydee Roman Durand","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Mariella Zehnder Schuler","Jesus Rios","Ventas","BU","50025 PE01-LOCAL-SELF SERVICE"],["Marta Baca","Victor Javier Martinez Gonzales","Ventas","BU","50030 PE01-LOCAL-SOUTH BIG PROVINCIAS"],["Nicomedes Albert Teran Choquehuanca","Victor Javier Martinez Gonzales","Ventas","BU","50030 PE01-LOCAL-SOUTH BIG PROVINCIAS"],["Jose Mejia Canchumani","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Yeancarlos Huarancca Quispe","Roy Rojas Leyva","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Joe Sanchez Sigueñas","Max Edwar Villanueva Guevara","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Diego Becerra Peña","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Pedro Gutierrez Ore","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Lourdes Ubillus Ugaz","Areanella Leon","Supplychain","NON BU","10169 PE01 - GSS LATAM"],["Orlando Pinedo Barboza","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Ricardo Donayre Pujay","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Giovanni Perea Da Silva","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Gianmarco Ayala Medina","Miguel Amao Martinez","Ventas","BU","50024 PE01-LOCAL-WHOLESALERS"],["Eney Sobrino Arias","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Luis Carrillo Saenz","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Javier Flores Luyo","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Alex Alava Salas","Fernando San Martin Rubio","Supplychain","BU","10086 PE01-LOCAL LOGISTICS"],["Gianella Juanita Paulino Rimac","Vanessa Munoz Villacorta (On Leave)","Finanzas","NON BU","20254 PE01-Tax and Treasury"],["Grecia Martínez Blakz","Natalie Alvarez Vazquez","People","BU","20074 PE01-LOCAL-HUMAN RESOURCES"],["Leyser Callupe Caceres","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Anthony Valdez Juarez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Giancarlos Rojas Cerna","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Ramiro Pintado Garcia","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Andy Davalos Montenegro","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Kevin Cordova Vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Clever Chero Paiva","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Henry Adolfo Salazar Galvez","Evelyn Claros","Ventas","BU","50073 PE01-LOCAL-CUSTOMER SERVICES"],["Ariana Quiñones Palacios","Andrea Barrera Chiok","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Milagros Greysi Santillán Mercado","Victoria Eugenia González Arana","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Melany Ramirez Tapia","Victor Javier Martinez Gonzales","Ventas","BU","50030 PE01-LOCAL-SOUTH BIG PROVINCIAS"],["Nicolás René Alfaro Hernández","Ricardo Manuel Pacheco Castillo","Finanzas","BU","10304 PE01-Loc Fin PS"],["Freddy Aron Jave Garcia","Ronald De La Cruz Penaran","Supplychain","BU","10086 PE01-LOCAL LOGISTICS"],["Trixsy Herrera Lopez","Jose Tataje Piña","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Ximena Betalleluz Rosas","Sara Gonzales","Supplychain","NON BU","10272 PE01 GSS Corporate"],["Piero Valderrama Paredes","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Henry Villaverde Aquino","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Max Edwar Villanueva Guevara","Alexis Salazar","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Soé Saldaña","Claudia Subiria Anton","Marketing","BU","40026 PE01-LOCAL-MARKETING"],["Hillary Ricra Reynaga","Roy Rojas Leyva","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Josseline Vela Rengifo","Natalia Díaz Wiuckstern","Marketing","BU","40026 PE01-LOCAL-MARKETING"],["Camila Anaya Alarcon","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Nicole Moya vasquez","Max Edwar Villanueva Guevara","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Sandra Cruz Torres","Alex Alava Salas","Supplychain","BU","10086 PE01-LOCAL LOGISTICS"],["Deyanira Aguilar Condori","Hernando Retamozo Guerrero","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Johnel Rojas Rufasto","Brancco Fuentes Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Ivan Daniel Apestegui Castañeda","Paulina Ferrada","Ventas","BU","50073 PE01-LOCAL-CUSTOMER SERVICES"],["Oscar Aspur Huachaca","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Edgar Bazan Gálvez","Alexis Salazar","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Roni Silvestre Mandujano","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Benjamin Cueva Tuanama","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Sol Felix Herrera","Yeancarlos Huarancca Quispe","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Ivanna Reyes Arce","Soé Saldaña","Marketing","BU","40026 PE01-LOCAL-MARKETING"],["Manuel Albornoz Cabello","Leonel Sanchez Salazar","Supplychain","NON BU","10134 PE01-LATAM-PRODUCTION SERVICES"],["Mike Tapayuri Tapullima","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Alejandro Rada Ramon","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Alexa Almanza Estrada","Renzo Apestegui Ames","Ventas","BU","50022 PE01-LOCAL-TRADE MARKETING"],["Jhonatan Ayala Pucuhuaranga","Greysi Santillan Mercado","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Brancco Fuentes Quispe","Israel Téllez Camacho","Supplychain","BU","13015 PE01-LOCAL-Plant Operating"],["Jesus Medina Zapata","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Luis Chavesta Rivas","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"],["Miranda Leyva Flores","Giovanna Corcuera Chavez","Supplychain","NON BU","10169 PE01 - GSS LATAM"],["Brad Julca Fierro","Max Edwar Villanueva Guevara","Supplychain","BU","13013 PE01-LOCAL-Filling and Packaging"]];
+  var VIEWS = [
+    { keys: [3, 2, 4], names: ["BU / Non BU", "Área", "Centro de costo"] },
+    { keys: [2, 3, 4], names: ["Área", "BU / Non BU", "Centro de costo"] }
+  ];
+  var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  function group(rows, keys, level) {
+    var map = {}, order = [];
+    rows.forEach(function (r) {
+      var k = r[keys[level]];
+      if (!map[k]) { map[k] = []; order.push(k); }
+      map[k].push(r);
+    });
+    var out = order.map(function (k) { return { label: k, rows: map[k] }; });
+    if (keys[level] === 3) {
+      out.sort(function (a, b) { return a.label === "BU" ? -1 : b.label === "BU" ? 1 : 0; });
+    } else {
+      out.sort(function (a, b) { return b.rows.length - a.rows.length || a.label.localeCompare(b.label); });
+    }
+    return out;
+  }
+
+  var views = [];
+
+  function buildView(idx) {
+    var spec = VIEWS[idx];
+    var host = document.getElementById("view-" + idx);
+    var recs = [], people = [], tops = [];
+
+    host.appendChild(el("p", "order", "Orden de filtros: " + spec.names.join(" → ") + " → personas con su jefe"));
+    var scroller = el("div", "scroller");
+    var h = el("ul", "h");
+    var rootLi = el("li", "n r");
+    var rootNode = el("div", "root-node");
+    rootNode.appendChild(el("div", "t", "Perú"));
+    rootNode.appendChild(el("div", "s", plural(ROWS.length, "persona", "personas")));
+    rootLi.appendChild(rootNode);
+    var topUl = el("ul", "kids");
+    rootLi.appendChild(topUl);
+    h.appendChild(rootLi);
+    scroller.appendChild(h);
+    host.appendChild(scroller);
+
+    function mkGroup(g, level, parentRec) {
+      var li = el("li", "n");
+      var card = el("button", "card l" + level);
+      card.type = "button";
+      var code = level === 2 ? g.label.split(" ")[0] : g.label.replace(/[^A-Za-zÁÉÍÓÚáéíóú ]/g, "").slice(0, 2).toUpperCase();
+      var badge = el("span", "badge", code);
+      badge.setAttribute("aria-hidden", "true");
+      var txt = el("span", "txt");
+      txt.appendChild(el("span", "nm", level === 2 ? g.label.replace(/^\d+ /, "") : g.label));
+      txt.appendChild(el("span", "rl", plural(g.rows.length, "persona", "personas")));
+      card.appendChild(badge); card.appendChild(txt); card.appendChild(el("span", "chev"));
+      li.appendChild(card);
+
+      var ul = el("ul", "kids");
+      var rec = { li: li, card: card, ul: ul, kids: [], persons: [], open: false, parent: parentRec };
+      rec.setOpen = function (o) { rec.open = o; card.setAttribute("aria-expanded", o ? "true" : "false"); ul.hidden = !o; };
+      card.addEventListener("click", function () {
+        rec.setOpen(!rec.open);
+        if (rec.open) ul.scrollIntoView({ block: "nearest", inline: "nearest", behavior: REDUCE ? "auto" : "smooth" });
+      });
+
+      if (level < spec.keys.length - 1) {
+        group(g.rows, spec.keys, level + 1).forEach(function (sg) {
+          var c = mkGroup(sg, level + 1, rec);
+          rec.kids.push(c); ul.appendChild(c.li);
+        });
+      } else {
+        var pli = el("li", "n");
+        var panel = el("div", "plist");
+        var sorted = g.rows.slice().sort(function (a, b) { return (a[1] || "~").localeCompare(b[1] || "~") || a[0].localeCompare(b[0]); });
+        sorted.forEach(function (r) {
+          var row = el("div", "prow");
+          row.appendChild(el("span", "nm", r[0]));
+          var rl = el("span", "rl");
+          rl.appendChild(document.createTextNode("Jefe: "));
+          rl.appendChild(el("b", null, r[1] || "sin jefe asignado"));
+          row.appendChild(rl);
+          panel.appendChild(row);
+          var p = { li: row, card: row, text: norm(r[0] + " " + r[1]) };
+          rec.persons.push(p); people.push(p);
+        });
+        pli.appendChild(panel);
+        ul.appendChild(pli);
+      }
+      li.appendChild(ul);
+      rec.setOpen(false);
+      recs.push(rec);
+      return rec;
+    }
+
+    group(ROWS, spec.keys, 0).forEach(function (g) {
+      var r = mkGroup(g, 0, null);
+      tops.push(r); topUl.appendChild(r.li); r.setOpen(true);
+    });
+    views[idx] = { recs: recs, people: people, tops: tops, saved: null };
+  }
+
+  buildView(0);
+  buildView(1);
+  document.getElementById("sub").textContent = ROWS.length + " personas. Elige una vista y abre cada nivel hacia la derecha hasta llegar a los nombres con su jefe.";
+
+  var current = 0;
+  var q = document.getElementById("q"), found = document.getElementById("found");
+
+  function openAll(rec) { rec.setOpen(true); rec.kids.forEach(openAll); }
+
+  function clearFilter(v) {
+    if (!v.saved) return;
+    v.recs.forEach(function (r, i) { r.li.hidden = false; r.setOpen(v.saved[i]); });
+    v.people.forEach(function (p) { p.li.hidden = false; p.card.classList.remove("hit"); });
+    v.saved = null;
+  }
+
+  function applyFilter() {
+    var v = views[current], term = norm(q.value.trim());
+    if (!term) { clearFilter(v); found.textContent = ""; return; }
+    if (!v.saved) v.saved = v.recs.map(function (r) { return !!r.open; });
+    var hits = 0;
+    v.people.forEach(function (p) {
+      var ok = p.text.indexOf(term) !== -1;
+      p.li.hidden = !ok; p.card.classList.toggle("hit", ok);
+      if (ok) hits++;
+    });
+    function visit(r) {
+      var any = r.persons.some(function (p) { return !p.li.hidden; });
+      r.kids.forEach(function (c) { if (visit(c)) any = true; });
+      r.li.hidden = !any; r.setOpen(any);
+      return any;
+    }
+    v.tops.forEach(visit);
+    found.textContent = hits ? plural(hits, "coincidencia", "coincidencias") : "Sin coincidencias";
+  }
+  q.addEventListener("input", applyFilter);
+
+  document.getElementById("btn-open").addEventListener("click", function () { views[current].tops.forEach(openAll); });
+  document.getElementById("btn-close").addEventListener("click", function () {
+    views[current].recs.forEach(function (r) { r.setOpen(false); });
+  });
+
+  function select(i) {
+    if (i === current) return;
+    clearFilter(views[current]);
+    q.value = ""; found.textContent = "";
+    current = i;
+    [0, 1].forEach(function (k) {
+      document.getElementById("view-" + k).hidden = k !== i;
+      document.getElementById("tab-" + k).setAttribute("aria-selected", k === i ? "true" : "false");
+    });
+  }
+  document.getElementById("tab-0").addEventListener("click", function () { select(0); });
+  document.getElementById("tab-1").addEventListener("click", function () { select(1); });
+</script>
+
+</body></html>
